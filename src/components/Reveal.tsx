@@ -1,4 +1,4 @@
-import { motion, type Variants } from 'motion/react'
+import { motion, useReducedMotion, type Variants } from 'motion/react'
 import type { ReactNode } from 'react'
 
 const variants: Variants = {
@@ -24,7 +24,12 @@ export function Reveal({
   as?: 'div' | 'section' | 'li' | 'span' | 'h1' | 'h2' | 'h3' | 'p'
   once?: boolean
 }) {
+  const reduce = useReducedMotion()
   const Tag = motion[as]
+  if (reduce) {
+    const Plain = as
+    return <Plain className={className}>{children}</Plain>
+  }
   return (
     <Tag
       className={className}
@@ -42,6 +47,8 @@ export function Reveal({
 /** Splits a headline into per-word spans that stagger in. */
 export function SplitWords({ text, className, delay = 0 }: { text: string; className?: string; delay?: number }) {
   const words = text.split(' ')
+  const reduce = useReducedMotion()
+  if (reduce) return <span className={className}>{text}</span>
   return (
     <span className={className} aria-label={text}>
       {words.map((w, i) => (

@@ -39,6 +39,15 @@ export function useLenis() {
     }
     document.addEventListener('click', onClick)
 
+    // Deep links (/#prices): the target only exists after React mounts,
+    // so the browser's own fragment scroll misses it. Do it ourselves.
+    if (window.location.hash.length > 1) {
+      const el = document.getElementById(window.location.hash.slice(1))
+      if (el) {
+        requestAnimationFrame(() => lenis.scrollTo(el, { offset: -72, immediate: true }))
+      }
+    }
+
     return () => {
       cancelAnimationFrame(raf)
       document.removeEventListener('click', onClick)
