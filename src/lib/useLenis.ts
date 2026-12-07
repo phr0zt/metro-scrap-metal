@@ -1,0 +1,48 @@
+import Lenis from 'lenis'
+import { useEffect } from 'react'
+import { scrollState } from './scrollState'
+
+export function useLenis() {
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lenis = new Lenis({
+      duration: reduce ? 0 : 1.15,
+      smoothWheel: !reduce,
+      lerp: 0.09,
+    })
+
+    const update = () => {
+      const vh = window.innerHeight
+      scrollState.y = lenis.scroll
+      scrollState.velocity = lenis.velocity
+      scrollState.heroProgress = Math.min(1, Math.max(0, lenis.scroll / (vh * 0.9)))
+    }
+    lenis.on('scroll', update)
+    update()
+
+    let raf = 0
+    const loop = (t: number) => {
+      lenis.raf(t)
+      raf = requestAnimationFrame(loop)
+    }
+    raf = requestAnimationFrame(loop)
+
+    // anchor links
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
+      if (!a) return
+      const id = a.getAttribute('href')!.slice(1)
+      const el = document.getElementById(id)
+      if (!el) return
+      e.preventDefault()
+      lenis.scrollTo(el, { offset: -72 })
+    }
+    document.addEventListener('click', onClick)
+
+    return () => {
+      cancelAnimationFrame(raf)
+      document.removeEventListener('click', onClick)
+      lenis.destroy()
+    }
+  }, [])
+}

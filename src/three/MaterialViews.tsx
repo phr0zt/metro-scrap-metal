@@ -1,0 +1,122 @@
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Environment, Float, Lightformer, View } from '@react-three/drei'
+import { useMemo, useRef, type RefObject } from 'react'
+import * as THREE from 'three'
+import type { MetalKind } from '../data/types'
+
+const LOOK: Record<MetalKind, { color: string; roughness: number; metalness: number; emissive?: string; shape: 'bale' | 'pipe' | 'knot' | 'ingot' | 'coil' | 'car' }> = {
+  copper: { color: '#ff7a1a', roughness: 0.25, metalness: 1, emissive: '#2a0d00', shape: 'pipe' },
+  brass: { color: '#e2b84a', roughness: 0.3, metalness: 1, shape: 'knot' },
+  aluminum: { color: '#dfe3e8', roughness: 0.2, metalness: 1, shape: 'ingot' },
+  steel: { color: '#6d7580', roughness: 0.45, metalness: 1, shape: 'bale' },
+  wire: { color: '#ff8c3a', roughness: 0.35, metalness: 1, shape: 'coil' },
+  lead: { color: '#5c5f66', roughness: 0.6, metalness: 0.9, shape: 'ingot' },
+  stainless: { color: '#c9ced6', roughness: 0.15, metalness: 1, shape: 'pipe' },
+  auto: { color: '#8a2f2a', roughness: 0.5, metalness: 0.7, shape: 'car' },
+}
+
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function crumple(geo: THREE.BufferGeometry, amount: number, seed: number) {
+  const rand = mulberry32(seed)
+  const g = geo.toNonIndexed()
+  const pos = g.attributes.position as THREE.BufferAttribute
+  const v = new THREE.Vector3()
+  const a = rand() * 10
+  const b = rand() * 10
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i)
+    const n = Math.sin(v.x * 3.1 + a) * Math.cos(v.y * 2.7 + b) * Math.sin(v.z * 3.3 + a * 0.5)
+    v.multiplyScalar(1 + n * amount)
+    pos.setXYZ(i, v.x, v.y, v.z)
+  }
+  g.computeVertexNormals()
+  return g
+}
+
+function useShape(shape: (typeof LOOK)[MetalKind]['shape'], seed: number) {
+  return useMemo(() => {
+    switch (shape) {
+      case 'bale':
+        return crumple(new THREE.BoxGeometry(1.5, 1.1, 1.1, 10, 10, 10), 0.12, seed)
+      case 'pipe':
+        return new THREE.TorusGeometry(0.75, 0.22, 24, 48, Math.PI * 1.35)
+      case 'knot':
+        return new THREE.TorusKnotGeometry(0.6, 0.2, 128, 16, 2, 3)
+      case 'ingot':
+        return new THREE.CylinderGeometry(0.75, 0.95, 0.5, 4, 1)
+      case 'coil':
+        return new THREE.TorusGeometry(0.7, 0.3, 32, 64)
+      case 'car':
+        return crumple(new THREE.BoxGeometry(1.8, 0.7, 1, 12, 6, 8), 0.1, seed)
+    }
+  }, [shape, seed])
+}
+
+function Specimen({ kind }: { kind: MetalKind }) {
+  const look = LOOK[kind]
+  const geo = useShape(look.shape, kind.length * 31)
+  const ref = useRef<THREE.Mesh>(null)
+  useFrame((state, dt) => {
+    if (!ref.current) return
+    ref.current.rotation.y += dt * 0.35
+    ref.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.25
+  })
+  return (
+    <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.5}>
+      <mesh ref={ref} geometry={geo} scale={1.05}>
+        <meshStandardMaterial
+          color={look.color}
+          metalness={look.metalness}
+          roughness={look.roughness}
+          emissive={look.emissive ?? '#000'}
+          emissiveIntensity={0.4}
+          envMapIntensity={1.5}
+        />
+      </mesh>
+    </Float>
+  )
+}
+
+export function MaterialView({ kind, className }: { kind: MetalKind; className?: string }) {
+  return (
+    <View className={className}>
+      <ambientLight intensity={0.2} />
+      <spotLight position={[4, 6, 5]} intensity={40} angle={0.5} penumbra={1} color="#fff2e2" />
+      <pointLight position={[-4, -2, 3]} intensity={10} color="#1ed66a" />
+      <Specimen kind={kind} />
+    </View>
+  )
+}
+
+/** One shared canvas that renders every MaterialView into its tracked DOM rect. */
+export function MaterialsCanvas({ eventSource }: { eventSource: RefObject<HTMLElement | null> }) {
+  return (
+    <Canvas
+      eventSource={eventSource as RefObject<HTMLElement>}
+      className="materials__canvas"
+      dpr={[1, 1.5]}
+      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
+      camera={{ position: [0, 0, 4.2], fov: 35 }}
+      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+    >
+      <View.Port />
+      <Environment resolution={128} frames={1}>
+        <group rotation={[-Math.PI / 3, 0, 1]}>
+          <Lightformer form="circle" intensity={4} position={[0, 5, -9]} scale={2} color="#fff1e0" />
+          <Lightformer form="rect" intensity={3} position={[5, -1, 2]} scale={[10, 2, 1]} color="#dfe7ff" />
+          <Lightformer form="ring" intensity={2} position={[-5, 1, -1]} scale={6} color="#1ed66a" />
+          <Lightformer form="rect" intensity={1.5} position={[10, 2, -3]} rotation-y={-Math.PI / 2} scale={[12, 4, 1]} color="#ffffff" />
+        </group>
+      </Environment>
+    </Canvas>
+  )
+}
