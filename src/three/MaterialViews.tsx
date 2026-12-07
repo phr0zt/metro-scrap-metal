@@ -75,8 +75,8 @@ function Specimen({ kind }: { kind: MetalKind }) {
       <mesh ref={ref} geometry={geo} scale={1.05}>
         <meshStandardMaterial
           color={look.color}
-          metalness={look.metalness}
-          roughness={look.roughness}
+          metalness={Math.min(look.metalness, 0.9)}
+          roughness={look.roughness + 0.08}
           emissive={look.emissive ?? '#000'}
           emissiveIntensity={0.4}
           envMapIntensity={1.5}
@@ -89,9 +89,11 @@ function Specimen({ kind }: { kind: MetalKind }) {
 export function MaterialView({ kind, className }: { kind: MetalKind; className?: string }) {
   return (
     <View className={className}>
-      <ambientLight intensity={0.2} />
-      <spotLight position={[4, 6, 5]} intensity={40} angle={0.5} penumbra={1} color="#fff2e2" />
-      <pointLight position={[-4, -2, 3]} intensity={10} color="#1ed66a" />
+      <ambientLight intensity={0.4} />
+      <hemisphereLight args={['#ffffff', '#101010', 0.8]} />
+      <directionalLight position={[4, 6, 5]} intensity={2.5} color="#fff2e2" />
+      <spotLight position={[4, 6, 5]} intensity={80} angle={0.5} penumbra={1} color="#fff2e2" />
+      <pointLight position={[-4, -2, 3]} intensity={25} color="#1ed66a" />
       <Specimen kind={kind} />
     </View>
   )

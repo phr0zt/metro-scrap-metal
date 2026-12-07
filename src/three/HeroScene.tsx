@@ -107,11 +107,11 @@ function Chunk({ spec }: { spec: ChunkSpec }) {
       >
         <meshStandardMaterial
           color={m.color}
-          metalness={1}
-          roughness={m.roughness}
+          metalness={0.9}
+          roughness={m.roughness + 0.08}
           emissive={m.emissive ?? '#000000'}
-          emissiveIntensity={0.5}
-          envMapIntensity={1.6}
+          emissiveIntensity={0.6}
+          envMapIntensity={1.8}
         />
       </mesh>
     </Float>
@@ -132,11 +132,11 @@ function HeroCopper() {
       <mesh ref={ref} geometry={geo} position={[1.6, -0.1, 0]} castShadow receiveShadow>
         <meshStandardMaterial
           color="#ff8a2a"
-          metalness={1}
-          roughness={0.24}
+          metalness={0.92}
+          roughness={0.3}
           emissive="#3a1200"
-          emissiveIntensity={0.55}
-          envMapIntensity={1.8}
+          emissiveIntensity={0.7}
+          envMapIntensity={2}
         />
       </mesh>
     </Float>
@@ -221,7 +221,7 @@ export function HeroScene() {
     <Canvas
       dpr={dpr}
       camera={{ position: [0, 0, 9], fov: 40, near: 0.1, far: 80 }}
-      gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
+      gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.25 }}
       shadows={false}
       style={{ position: 'absolute', inset: 0 }}
       eventSource={typeof document !== 'undefined' ? document.body : undefined}
@@ -235,13 +235,16 @@ export function HeroScene() {
         }}
       />
       <color attach="background" args={['#0a0a0b']} />
-      <fog attach="fog" args={['#0a0a0b', 9, 24]} />
+      <fog attach="fog" args={['#0a0a0b', 13, 30]} />
       <Suspense fallback={null}>
         <Rig />
         <Yard />
-        <ambientLight intensity={0.15} />
-        <spotLight position={[6, 8, 6]} angle={0.5} penumbra={1} intensity={60} color="#ffd9b0" />
-        <pointLight position={[-6, -2, 4]} intensity={18} color="#ff7a1a" />
+        <ambientLight intensity={0.35} />
+        <hemisphereLight args={['#fff4e6', '#1a1208', 0.9]} />
+        <directionalLight position={[5, 8, 6]} intensity={2.6} color="#ffe2c4" />
+        <spotLight position={[6, 8, 6]} angle={0.5} penumbra={1} intensity={120} color="#ffd9b0" />
+        <pointLight position={[-6, -2, 4]} intensity={40} color="#ff7a1a" />
+        <pointLight position={[0, 3, -6]} intensity={10} color="#1ed66a" />
         <Environment resolution={256} frames={1}>
           <group rotation={[-Math.PI / 3, 0, 1]}>
             <Lightformer form="circle" intensity={4} position={[0, 5, -9]} scale={2} color="#fff1e0" />

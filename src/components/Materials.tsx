@@ -1,12 +1,14 @@
 import { lazy, Suspense, useRef } from 'react'
 import { content } from '../data/content'
 import { Reveal } from './Reveal'
+import { SceneBoundary, hasWebGL } from './SceneBoundary'
 
 const MaterialView = lazy(() => import('../three/MaterialViews').then((m) => ({ default: m.MaterialView })))
 const MaterialsCanvas = lazy(() => import('../three/MaterialViews').then((m) => ({ default: m.MaterialsCanvas })))
 
 export function Materials() {
   const ref = useRef<HTMLElement>(null)
+  const gl = hasWebGL()
   return (
     <section className="section materials" id="materials" ref={ref}>
       <div className="container">
@@ -31,10 +33,14 @@ export function Materials() {
         <div className="grid materials__grid">
           {content.materials.map((m, i) => (
             <Reveal key={m.id} i={i % 4} className="card material">
-              <div className="material__view">
-                <Suspense fallback={null}>
-                  <MaterialView kind={m.id} className="material__canvas" />
-                </Suspense>
+              <div className={`material__view material__view--${m.id}`}>
+                {gl && (
+                  <SceneBoundary>
+                    <Suspense fallback={null}>
+                      <MaterialView kind={m.id} className="material__canvas" />
+                    </Suspense>
+                  </SceneBoundary>
+                )}
               </div>
               <div className="material__body">
                 <h3 className="h-md">{m.name}</h3>
@@ -49,9 +55,13 @@ export function Materials() {
           ))}
         </div>
       </div>
-      <Suspense fallback={null}>
-        <MaterialsCanvas eventSource={ref} />
-      </Suspense>
+      {gl && (
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <MaterialsCanvas eventSource={ref} />
+          </Suspense>
+        </SceneBoundary>
+      )}
     </section>
   )
 }

@@ -977,3 +977,13 @@ h2 em {
   color: var(--ink-2);
   font-size: 14px;
 }
+
+/* no-WebGL fallback swatches */
+.material__view--copper { background: radial-gradient(70% 70% at 50% 60%, rgba(255, 122, 26, 0.35), transparent 70%); }
+.material__view--wire { background: radial-gradient(70% 70% at 50% 60%, rgba(255, 140, 58, 0.3), transparent 70%); }
+.material__view--brass { background: radial-gradient(70% 70% at 50% 60%, rgba(226, 184, 74, 0.3), transparent 70%); }
+.material__view--aluminum { background: radial-gradient(70% 70% at 50% 60%, rgba(223, 227, 232, 0.25), transparent 70%); }
+.material__view--steel { background: radial-gradient(70% 70% at 50% 60%, rgba(109, 117, 128, 0.35), transparent 70%); }
+.material__view--stainless { background: radial-gradient(70% 70% at 50% 60%, rgba(201, 206, 214, 0.25), transparent 70%); }
+.material__view--lead { background: radial-gradient(70% 70% at 50% 60%, rgba(92, 95, 102, 0.35), transparent 70%); }
+.material__view--auto { background: radial-gradient(70% 70% at 50% 60%, rgba(138, 47, 42, 0.35), transparent 70%); }

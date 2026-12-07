@@ -3,6 +3,7 @@ import { lazy, Suspense } from 'react'
 import { content } from '../data/content'
 import { Arrow, Phone } from './Icons'
 import { SplitWords } from './Reveal'
+import { SceneBoundary, hasWebGL } from './SceneBoundary'
 
 const HeroScene = lazy(() => import('../three/HeroScene').then((m) => ({ default: m.HeroScene })))
 
@@ -11,9 +12,15 @@ export function Hero() {
   return (
     <section className="hero" id="top">
       <div className="hero__scene" aria-hidden>
-        <Suspense fallback={<div className="hero__fallback" />}>
-          <HeroScene />
-        </Suspense>
+        {hasWebGL() ? (
+          <SceneBoundary fallback={<div className="hero__fallback" />}>
+            <Suspense fallback={<div className="hero__fallback" />}>
+              <HeroScene />
+            </Suspense>
+          </SceneBoundary>
+        ) : (
+          <div className="hero__fallback" />
+        )}
       </div>
       <div className="hero__grain" aria-hidden />
       <div className="container hero__content">
