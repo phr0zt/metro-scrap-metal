@@ -263,6 +263,11 @@ p {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important; /* infinite loops (marquee, scroll cue) must actually stop */
     transition-duration: 0.01ms !important;
+  }
+  .marquee__track,
+  .hero__scroll span {
+    animation: none !important;
   }
 }
