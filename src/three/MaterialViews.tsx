@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Float, Lightformer, View } from '@react-three/drei'
-import { useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { MetalKind } from '../data/types'
 import { createMetalMaterial, type MetalLook } from './metalSurface'
@@ -103,16 +103,37 @@ export function MaterialView({ kind, className }: { kind: MetalKind; className?:
   )
 }
 
-/** One shared canvas that renders every MaterialView into its tracked DOM rect. */
+/**
+ * One shared canvas that renders every MaterialView into its tracked DOM rect.
+ *
+ * The canvas is pinned to the viewport (`position: fixed`), not to the section. drei's
+ * `View` offsets each tracked rect by the canvas's own viewport position, and fiber only
+ * re-measures that position on a 50 ms scroll debounce. A section-anchored canvas therefore
+ * drifts against its cards for the whole of a Lenis smooth scroll — the specimens were
+ * drawn a card-height below their thumbnails. Fixed to the viewport, that offset is a
+ * constant 0 and only the per-frame card rect matters.
+ *
+ * Because it now covers the whole page, the loop is paused (and the canvas hidden) while
+ * the materials section is well outside the viewport.
+ */
 export function MaterialsCanvas({ eventSource }: { eventSource: RefObject<HTMLElement | null> }) {
+  const [active, setActive] = useState(true)
+  useEffect(() => {
+    const el = eventSource.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: '40% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [eventSource])
   return (
     <Canvas
       eventSource={eventSource as RefObject<HTMLElement>}
       className="materials__canvas"
       dpr={[1, 1.5]}
+      frameloop={active ? 'always' : 'never'}
       gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
       camera={{ position: [0, 0, 4.2], fov: 35 }}
-      style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
+      style={{ position: 'fixed', inset: 0, pointerEvents: 'none', visibility: active ? 'visible' : 'hidden' }}
     >
       <View.Port />
       <Environment resolution={128} frames={1}>

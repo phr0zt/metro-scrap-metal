@@ -540,9 +540,10 @@ h2 em {
   background: var(--bg-2);
   position: relative;
 }
-/* The shared canvas draws only inside each card's tracked rect and ignores
-   pointer events, so it can sit above the cards: the 3D specimen then renders
-   on top of the (otherwise opaque) photo backdrop. */
+/* The shared canvas is fixed to the viewport (see MaterialsCanvas for why), draws
+   only inside each card's tracked rect and ignores pointer events, so it can sit
+   above the cards: the 3D specimen then renders on top of the (otherwise opaque)
+   photo backdrop. Keep it below the nav (z-index 50). */
 .materials__canvas {
   z-index: 3;
 }
