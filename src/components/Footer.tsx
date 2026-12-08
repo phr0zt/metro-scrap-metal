@@ -3,6 +3,8 @@ import { Arrow, Phone } from './Icons'
 import { Logo } from './Logo'
 import { Reveal } from './Reveal'
 
+const YEAR = new Date().getFullYear()
+
 export function Footer() {
   const { brand, locations } = content
   const tel = brand.phone ? `tel:${brand.phone.replace(/[^\d+]/g, '')}` : '#locations'
@@ -79,9 +81,13 @@ export function Footer() {
         </div>
         <div className="container footer__legal">
           <span>
-            © {new Date().getFullYear()} {brand.name}. All rights reserved.
+            © {YEAR} {brand.name}. All rights reserved.
           </span>
           <span className="mono">Prices shown are indicative and change daily with the market.</span>
+          <span className="mono footer__note">
+            Illustrative renders: the material close-ups, service scenes and yard render are AI-generated concept
+            imagery; the yard and vehicle photos are real.
+          </span>
         </div>
       </footer>
     </>

@@ -10,6 +10,7 @@ import { Nav } from './components/Nav'
 import { Pricing } from './components/Pricing'
 import { Reviews } from './components/Reviews'
 import { Services } from './components/Services'
+import { Yard } from './components/Yard'
 import { useLenis } from './lib/useLenis'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Marquee />
         <Services />
         <Materials />
+        <Yard />
         <Pricing />
         <HowItWorks />
         <Reviews />

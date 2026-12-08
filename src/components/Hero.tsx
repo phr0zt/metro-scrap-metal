@@ -3,7 +3,8 @@ import { lazy, Suspense } from 'react'
 import { content } from '../data/content'
 import { Arrow, Phone } from './Icons'
 import { SplitWords } from './Reveal'
-import { SceneBoundary, hasWebGL } from './SceneBoundary'
+import { SceneBoundary } from './SceneBoundary'
+import { hasWebGL } from './webgl'
 
 const HeroScene = lazy(() => import('../three/HeroScene').then((m) => ({ default: m.HeroScene })))
 

@@ -6,6 +6,7 @@ import { Phone } from './Icons'
 const links = [
   ['Services', '#services'],
   ['Materials', '#materials'],
+  ['The yard', '#yard'],
   ['Prices', '#prices'],
   ['How it works', '#how'],
   ['Locations', '#locations'],

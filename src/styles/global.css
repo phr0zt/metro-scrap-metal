@@ -1,4 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Inter+Tight:wght@300;400;500;600&display=swap');
+/* Web fonts are linked from index.html (earlier discovery than a CSS @import).
+   Metrics-matched local fallbacks below keep the swap from shifting layout:
+   measured in Chromium, Archivo 800 is 2.1% wider than Arial Bold and
+   Inter Tight 400 is 3.9% narrower than Arial. */
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 102%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica');
+  size-adjust: 96%;
+  ascent-override: 93%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
 
 :root {
   --bg: #0a0a0b;
@@ -17,8 +36,8 @@
   --brass: #e5c158;
   --steel: #9aa3ad;
   --alu: #d6dadf;
-  --font-display: 'Archivo', system-ui, sans-serif;
-  --font-body: 'Inter Tight', system-ui, sans-serif;
+  --font-display: 'Archivo', 'Archivo Fallback', Arial, sans-serif;
+  --font-body: 'Inter Tight', 'Inter Tight Fallback', Arial, sans-serif;
   --radius: 18px;
   --gutter: clamp(20px, 5vw, 72px);
   --max: 1440px;

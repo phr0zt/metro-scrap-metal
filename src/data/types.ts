@@ -17,6 +17,8 @@ export type Service = {
   summary: string
   detail: string
   icon: 'dropoff' | 'pickup' | 'bin' | 'car' | 'demo' | 'scale'
+  /** 16:9 concept render. Defaults to `/gen/services/${id}.jpg`. */
+  image?: string
 }
 
 export type Material = {
@@ -24,6 +26,19 @@ export type Material = {
   name: string
   examples: string[]
   note?: string
+  /** 4:3 close-up concept render. Defaults to `/gen/materials/${id}.jpg`. */
+  image?: string
+}
+
+/** A frame in the "The yard" gallery. `kind` drives the on-screen label so
+ *  AI concept renders are never presented as photos of the real yard. */
+export type GalleryItem = {
+  src: string
+  alt: string
+  caption: string
+  kind: 'photo' | 'render'
+  width: number
+  height: number
 }
 
 export type PriceRow = {

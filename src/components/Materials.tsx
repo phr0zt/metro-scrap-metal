@@ -1,7 +1,9 @@
 import { lazy, Suspense, useRef } from 'react'
 import { content } from '../data/content'
+import { Photo } from './Photo'
 import { Reveal } from './Reveal'
-import { SceneBoundary, hasWebGL } from './SceneBoundary'
+import { SceneBoundary } from './SceneBoundary'
+import { hasWebGL } from './webgl'
 
 const MaterialView = lazy(() => import('../three/MaterialViews').then((m) => ({ default: m.MaterialView })))
 const MaterialsCanvas = lazy(() => import('../three/MaterialViews').then((m) => ({ default: m.MaterialsCanvas })))
@@ -33,6 +35,17 @@ export function Materials() {
         <div className="grid materials__grid">
           {content.materials.map((m, i) => (
             <Reveal key={m.id} i={i % 4} className="card material">
+              {/* Photo backdrop: sits under the 3D specimen, revealed on hover / focus. */}
+              <Photo
+                className="material__photo"
+                src={m.image ?? `/gen/materials/${m.id}.jpg`}
+                alt={`Illustrative close-up of ${m.name.toLowerCase()} scrap`}
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
+              />
+              <div className="material__shade" aria-hidden />
               <div className={`material__view material__view--${m.id}`}>
                 {gl && (
                   <SceneBoundary>

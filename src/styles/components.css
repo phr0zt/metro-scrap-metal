@@ -200,6 +200,7 @@
 .hero__content {
   position: relative;
   z-index: 2;
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
   padding-top: clamp(130px, 18vh, 200px);
   padding-bottom: 40px;
   display: flex;
@@ -385,12 +386,27 @@ h2 em {
 .services {
   background: linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
 }
+/* Editorial grid: 6 tracks so rows can go 4+2 / 2+4 / 3+3 on wide screens. */
 .services__grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
+}
+.service {
+  grid-column: span 2;
+}
+.service--wide {
+  grid-column: span 4;
+}
+.service--half {
+  grid-column: span 3;
 }
 @media (max-width: 1000px) {
   .services__grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .service,
+  .service--wide,
+  .service--half {
+    grid-column: span 1;
   }
 }
 @media (max-width: 620px) {
@@ -402,11 +418,96 @@ h2 em {
   padding: 0;
 }
 .service__inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+/* Wide cards read as a magazine spread: media left, copy right. */
+@media (min-width: 1001px) {
+  .service--wide .service__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .service--wide .service__media {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 280px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .service--wide .service__icon {
+    margin-top: 0;
+  }
+}
+.service__media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(80% 70% at 30% 20%, rgba(30, 214, 106, 0.14), transparent 70%),
+    linear-gradient(180deg, var(--bg-3), var(--bg-2));
+}
+.service__media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.02);
+  transform-origin: 60% 40%;
+  transition:
+    opacity 0.6s ease,
+    transform 1.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: saturate(0.9) contrast(1.05);
+}
+.service__media img[data-loaded] {
+  opacity: 1;
+}
+.service__media::after {
+  /* keeps the index chip and card edge legible over bright renders */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0) 55%, rgba(10, 10, 11, 0.55) 100%);
+  pointer-events: none;
+}
+/* Ken Burns on hover / keyboard focus */
+.service:hover .service__media img,
+.service:focus-within .service__media img {
+  transform: scale(1.1) translate(-1.5%, -1%);
+}
+.service__media-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(30, 214, 106, 0.35);
+}
+.service__media-fallback svg {
+  width: clamp(56px, 22%, 96px);
+  height: auto;
+}
+.service__n {
+  position: absolute;
+  left: 16px;
+  top: 14px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(10, 10, 11, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--ink-2);
+}
+.service__body {
   padding: clamp(22px, 2.4vw, 34px);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  height: 100%;
+  flex: 1;
 }
 .service__icon {
   width: 56px;
@@ -418,6 +519,12 @@ h2 em {
   color: var(--green-2);
   border: 1px solid rgba(30, 214, 106, 0.25);
   margin-bottom: 8px;
+  margin-top: calc(-1 * clamp(22px, 2.4vw, 34px) - 28px);
+  position: relative;
+  z-index: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
 }
 .service__summary {
   color: var(--ink);
@@ -433,8 +540,11 @@ h2 em {
   background: var(--bg-2);
   position: relative;
 }
+/* The shared canvas draws only inside each card's tracked rect and ignores
+   pointer events, so it can sit above the cards: the 3D specimen then renders
+   on top of the (otherwise opaque) photo backdrop. */
 .materials__canvas {
-  z-index: 1;
+  z-index: 3;
 }
 .materials .container {
   position: relative;
@@ -463,11 +573,61 @@ h2 em {
   flex-direction: column;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(0, 0, 0, 0.2));
 }
+/* Photo backdrop + shade live under everything else in the card. */
+.material__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+  opacity: 0;
+  transform: scale(1.06);
+  transition:
+    opacity 0.7s ease,
+    transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: saturate(0.85) contrast(1.05);
+  pointer-events: none;
+}
+.material__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0.25) 0%, rgba(10, 10, 11, 0.6) 45%, rgba(10, 10, 11, 0.94) 100%);
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+.material:hover .material__photo[data-loaded],
+.material:focus-within .material__photo[data-loaded] {
+  opacity: 1;
+  transform: scale(1);
+}
+.material:hover .material__shade,
+.material:focus-within .material__shade {
+  opacity: 1;
+}
+/* No hover on touch: keep the photo partially visible at rest. */
+@media (hover: none) {
+  .material__photo[data-loaded] {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  .material__shade {
+    opacity: 1;
+  }
+}
 .material__view {
   position: relative;
+  z-index: 1;
   aspect-ratio: 4 / 3;
   background: radial-gradient(70% 70% at 50% 60%, rgba(255, 255, 255, 0.06), transparent 70%);
   border-bottom: 1px solid var(--line);
+  transition: background 0.7s ease;
+}
+/* Once the photo is up, the swatch glow would muddy it; let it fade. */
+.material:hover .material__photo[data-loaded] ~ .material__view,
+.material:focus-within .material__photo[data-loaded] ~ .material__view {
+  background: transparent;
 }
 .material__canvas {
   position: absolute;
@@ -476,6 +636,8 @@ h2 em {
   height: 100%;
 }
 .material__body {
+  position: relative;
+  z-index: 1;
   padding: 22px 24px 26px;
   display: flex;
   flex-direction: column;
@@ -916,6 +1078,211 @@ h2 em {
   gap: 12px;
   font-size: 13px;
   color: var(--ink-3);
+}
+.footer__note {
+  flex-basis: 100%;
+  max-width: 80ch;
+}
+
+/* ---------- The yard (gallery) ---------- */
+.yard {
+  position: relative;
+  background: var(--bg);
+  border-block: 1px solid var(--line);
+}
+.yard--pinned {
+  /* height is set inline: 100svh + horizontal overflow of the strip */
+  min-height: 100svh;
+}
+.yard__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(24px, 4vh, 48px);
+  overflow: hidden;
+  padding-block: clamp(72px, 10vh, 110px) clamp(24px, 5vh, 56px);
+}
+.yard__head {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: end;
+  gap: 24px 40px;
+  margin-bottom: 0;
+}
+.yard__head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.yard--static .yard__head,
+.yard--swipe .yard__head {
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+/* Narrow screens: native horizontal swipe with snap points, no pinning. */
+.yard__scroller {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.yard__scroller::-webkit-scrollbar {
+  display: none;
+}
+.yard__scroller:focus-visible {
+  outline: 2px solid var(--green-2);
+  outline-offset: -2px;
+}
+.yard__scroller .yard__item {
+  scroll-snap-align: start;
+  scroll-margin-left: var(--gutter);
+  height: clamp(220px, 46vw, 360px);
+}
+.yard__legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--ink-3);
+  max-width: 44ch;
+}
+.yard__dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+.yard__dot--photo {
+  background: var(--green-2);
+}
+.yard__dot--render {
+  border: 1.5px solid var(--copper-2);
+  width: 8px;
+  height: 8px;
+}
+@media (max-width: 860px) {
+  .yard__head {
+    grid-template-columns: 1fr;
+  }
+}
+.yard__viewport {
+  width: 100%;
+  overflow: hidden;
+}
+.yard__track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(14px, 2vw, 28px);
+  width: max-content;
+  /* left edge aligns with the container; the right gutter is padding so
+     the last frame can travel fully into view */
+  padding-left: max(var(--gutter), calc((100% - var(--max)) / 2));
+  padding-right: var(--gutter);
+  will-change: transform;
+}
+.yard__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(14px, 2vw, 28px);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .yard__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .yard__grid {
+    grid-template-columns: 1fr;
+  }
+}
+.yard__item {
+  position: relative;
+  margin: 0;
+  flex: 0 0 auto;
+  /* square-ish photos get a narrower slot than the 16:9 render */
+  height: clamp(220px, 42vh, 460px);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-3);
+}
+.yard__grid .yard__item {
+  height: auto;
+  width: 100%;
+}
+.yard__item img,
+.yard__missing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.yard__item img {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  filter: saturate(0.9) contrast(1.05);
+}
+.yard__item img[data-loaded] {
+  opacity: 1;
+}
+.yard__missing {
+  background:
+    radial-gradient(70% 60% at 40% 30%, rgba(255, 122, 26, 0.18), transparent 70%),
+    linear-gradient(180deg, var(--bg-3), var(--bg-2));
+}
+.yard__item--render {
+  border-color: rgba(255, 162, 77, 0.3);
+}
+.yard__cap {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  align-items: end;
+  padding: 44px 18px 16px;
+  background: linear-gradient(180deg, rgba(10, 10, 11, 0) 0%, rgba(10, 10, 11, 0.85) 60%, rgba(10, 10, 11, 0.95) 100%);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.yard__tag {
+  grid-column: 1;
+  justify-self: start;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.yard__tag--photo {
+  background: rgba(30, 214, 106, 0.16);
+  color: var(--green-2);
+  border: 1px solid rgba(30, 214, 106, 0.4);
+}
+.yard__tag--render {
+  background: rgba(255, 122, 26, 0.12);
+  color: var(--copper-2);
+  border: 1px solid rgba(255, 162, 77, 0.45);
+}
+.yard__text {
+  grid-column: 1;
+  max-width: 38ch;
+}
+.yard__idx {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: end;
 }
 
 /* ---------- Reviews ---------- */

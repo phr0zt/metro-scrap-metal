@@ -1,18 +1,22 @@
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Environment, Float, Lightformer, View } from '@react-three/drei'
-import { useMemo, useRef, type RefObject } from 'react'
+import { useEffect, useMemo, useRef, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { MetalKind } from '../data/types'
+import { createMetalMaterial, type MetalLook } from './metalSurface'
 
-const LOOK: Record<MetalKind, { color: string; roughness: number; metalness: number; emissive?: string; shape: 'bale' | 'pipe' | 'knot' | 'ingot' | 'coil' | 'car' }> = {
-  copper: { color: '#ff7a1a', roughness: 0.25, metalness: 1, emissive: '#2a0d00', shape: 'pipe' },
-  brass: { color: '#e2b84a', roughness: 0.3, metalness: 1, shape: 'knot' },
-  aluminum: { color: '#dfe3e8', roughness: 0.2, metalness: 1, shape: 'ingot' },
-  steel: { color: '#6d7580', roughness: 0.45, metalness: 1, shape: 'bale' },
-  wire: { color: '#ff8c3a', roughness: 0.35, metalness: 1, shape: 'coil' },
-  lead: { color: '#5c5f66', roughness: 0.6, metalness: 0.9, shape: 'ingot' },
-  stainless: { color: '#c9ced6', roughness: 0.15, metalness: 1, shape: 'pipe' },
-  auto: { color: '#8a2f2a', roughness: 0.5, metalness: 0.7, shape: 'car' },
+type Shape = 'bale' | 'pipe' | 'knot' | 'ingot' | 'coil' | 'car'
+
+/** Same palette as the hero; `roughness` is an upper bound modulated by the shared ORM map. */
+const LOOK: Record<MetalKind, MetalLook & { shape: Shape }> = {
+  copper: { color: '#ff7a1a', roughness: 0.52, metalness: 0.92, emissive: '#2a0d00', emissiveIntensity: 0.45, envMapIntensity: 2, shape: 'pipe' },
+  brass: { color: '#e2b84a', roughness: 0.54, metalness: 0.92, emissive: '#1a1000', emissiveIntensity: 0.3, envMapIntensity: 1.9, shape: 'knot' },
+  aluminum: { color: '#dfe3e8', roughness: 0.42, metalness: 0.9, clearcoat: 0.6, clearcoatRoughness: 0.3, envMapIntensity: 1.8, shape: 'ingot' },
+  steel: { color: '#6d7580', roughness: 0.7, metalness: 0.9, anisotropy: 0.6, envMapIntensity: 1.7, normalScale: 0.9, shape: 'bale' },
+  wire: { color: '#ff8c3a', roughness: 0.56, metalness: 0.92, emissive: '#2a0d00', emissiveIntensity: 0.35, envMapIntensity: 1.9, shape: 'coil' },
+  lead: { color: '#5c5f66', roughness: 0.85, metalness: 0.82, envMapIntensity: 1.5, normalScale: 1, shape: 'ingot' },
+  stainless: { color: '#c9ced6', roughness: 0.34, metalness: 0.95, anisotropy: 0.85, envMapIntensity: 2, normalScale: 0.35, shape: 'pipe' },
+  auto: { color: '#8a2f2a', roughness: 0.55, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.5, shape: 'car' },
 }
 
 function mulberry32(seed: number) {
@@ -27,7 +31,8 @@ function mulberry32(seed: number) {
 
 function crumple(geo: THREE.BufferGeometry, amount: number, seed: number) {
   const rand = mulberry32(seed)
-  const g = geo.toNonIndexed()
+  const g = geo.index ? geo.toNonIndexed() : geo
+  if (g !== geo) geo.dispose()
   const pos = g.attributes.position as THREE.BufferAttribute
   const v = new THREE.Vector3()
   const a = rand() * 10
@@ -42,28 +47,34 @@ function crumple(geo: THREE.BufferGeometry, amount: number, seed: number) {
   return g
 }
 
-function useShape(shape: (typeof LOOK)[MetalKind]['shape'], seed: number) {
-  return useMemo(() => {
-    switch (shape) {
-      case 'bale':
-        return crumple(new THREE.BoxGeometry(1.5, 1.1, 1.1, 10, 10, 10), 0.12, seed)
-      case 'pipe':
-        return new THREE.TorusGeometry(0.75, 0.22, 24, 48, Math.PI * 1.35)
-      case 'knot':
-        return new THREE.TorusKnotGeometry(0.6, 0.2, 128, 16, 2, 3)
-      case 'ingot':
-        return new THREE.CylinderGeometry(0.75, 0.95, 0.5, 4, 1)
-      case 'coil':
-        return new THREE.TorusGeometry(0.7, 0.3, 32, 64)
-      case 'car':
-        return crumple(new THREE.BoxGeometry(1.8, 0.7, 1, 12, 6, 8), 0.1, seed)
-    }
-  }, [shape, seed])
+function buildShape(shape: Shape, seed: number): THREE.BufferGeometry {
+  switch (shape) {
+    case 'bale':
+      return crumple(new THREE.BoxGeometry(1.5, 1.1, 1.1, 10, 10, 10), 0.12, seed)
+    case 'pipe':
+      return new THREE.TorusGeometry(0.75, 0.22, 24, 48, Math.PI * 1.35)
+    case 'knot':
+      return new THREE.TorusKnotGeometry(0.6, 0.2, 128, 16, 2, 3)
+    case 'ingot':
+      return new THREE.CylinderGeometry(0.75, 0.95, 0.5, 4, 1)
+    case 'coil':
+      return new THREE.TorusGeometry(0.7, 0.3, 32, 64)
+    case 'car':
+      return crumple(new THREE.BoxGeometry(1.8, 0.7, 1, 12, 6, 8), 0.1, seed)
+  }
 }
 
 function Specimen({ kind }: { kind: MetalKind }) {
   const look = LOOK[kind]
-  const geo = useShape(look.shape, kind.length * 31)
+  const geo = useMemo(() => buildShape(look.shape, kind.length * 31), [look.shape, kind])
+  const material = useMemo(() => createMetalMaterial(look, 1), [look])
+  useEffect(
+    () => () => {
+      geo.dispose()
+      material.dispose()
+    },
+    [geo, material],
+  )
   const ref = useRef<THREE.Mesh>(null)
   useFrame((state, dt) => {
     if (!ref.current) return
@@ -72,16 +83,7 @@ function Specimen({ kind }: { kind: MetalKind }) {
   })
   return (
     <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.5}>
-      <mesh ref={ref} geometry={geo} scale={1.05}>
-        <meshStandardMaterial
-          color={look.color}
-          metalness={Math.min(look.metalness, 0.9)}
-          roughness={look.roughness + 0.08}
-          emissive={look.emissive ?? '#000'}
-          emissiveIntensity={0.4}
-          envMapIntensity={1.5}
-        />
-      </mesh>
+      <mesh ref={ref} geometry={geo} material={material} scale={1.05} />
     </Float>
   )
 }
@@ -89,11 +91,12 @@ function Specimen({ kind }: { kind: MetalKind }) {
 export function MaterialView({ kind, className }: { kind: MetalKind; className?: string }) {
   return (
     <View className={className}>
-      <ambientLight intensity={0.4} />
-      <hemisphereLight args={['#ffffff', '#101010', 0.8]} />
-      <directionalLight position={[4, 6, 5]} intensity={2.5} color="#fff2e2" />
+      <ambientLight intensity={0.35} />
+      <hemisphereLight args={['#fff4e8', '#101010', 0.8]} />
+      <directionalLight position={[4, 6, 5]} intensity={2.4} color="#fff2e2" />
       <spotLight position={[4, 6, 5]} intensity={80} angle={0.5} penumbra={1} color="#fff2e2" />
-      <pointLight position={[-4, -2, 3]} intensity={25} color="#1ed66a" />
+      <pointLight position={[-4, -2, 3]} intensity={22} color="#1ed66a" />
+      <pointLight position={[3, -3, -2]} intensity={14} color="#ff7a1a" />
       <Specimen kind={kind} />
     </View>
   )
@@ -106,7 +109,7 @@ export function MaterialsCanvas({ eventSource }: { eventSource: RefObject<HTMLEl
       eventSource={eventSource as RefObject<HTMLElement>}
       className="materials__canvas"
       dpr={[1, 1.5]}
-      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping }}
+      gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1 }}
       camera={{ position: [0, 0, 4.2], fov: 35 }}
       style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
     >

@@ -1,4 +1,4 @@
-import type { Content } from './types'
+import type { Content, GalleryItem } from './types'
 
 /**
  * Every fact here traces to a source captured on 2026-12-07:
@@ -58,6 +58,7 @@ export const content: Content = {
   services: [
     {
       id: 'dropoff',
+      image: '/gen/services/dropoff.jpg',
       icon: 'dropoff',
       title: 'Walk-in drop-off',
       summary: 'A trunk full or a truckload. Residential one-timers and corporate accounts both welcome.',
@@ -66,6 +67,7 @@ export const content: Content = {
     },
     {
       id: 'cars',
+      image: '/gen/services/cars.jpg',
       icon: 'car',
       title: 'Scrap cars & trucks',
       summary: 'Broken, abandoned, derelict, damaged or just unwanted. Any car, truck, trailer or vehicle in any condition.',
@@ -74,6 +76,7 @@ export const content: Content = {
     },
     {
       id: 'pickup',
+      image: '/gen/services/pickup.jpg',
       icon: 'pickup',
       title: 'Free tow-away',
       summary: 'Undrivable, unplated or uninsured? Our own fleet of tow trucks hauls your scrap vehicle away at no charge.',
@@ -82,6 +85,7 @@ export const content: Content = {
     },
     {
       id: 'bins',
+      image: '/gen/services/bins.jpg',
       icon: 'bin',
       title: 'Pick-up & containers',
       summary: 'Large quantities of steel, demolition metal or an ongoing stream from your shop.',
@@ -90,6 +94,7 @@ export const content: Content = {
     },
     {
       id: 'scale',
+      image: '/gen/services/scale.jpg',
       icon: 'scale',
       title: 'Weighed in front of you',
       summary: 'An 80-foot, 100-ton truck scale for steel and a 2,500-lb scale for non-ferrous metals.',
@@ -98,6 +103,7 @@ export const content: Content = {
     },
     {
       id: 'parts',
+      image: '/gen/services/parts.jpg',
       icon: 'demo',
       title: 'Used car & truck parts',
       summary: 'Hundreds of cars and trucks on site available to be parted out.',
@@ -109,45 +115,53 @@ export const content: Content = {
   materials: [
     {
       id: 'copper',
+      image: '/gen/materials/copper.jpg',
       name: 'Copper',
       examples: ['#1 bare bright', '#2 tubing', 'Castings', 'Radiators'],
       note: '#1 is clean solids free of paint, solder and insulation; #2 is oxidized, painted or soldered tubing and fine wire.',
     },
     {
       id: 'wire',
+      image: '/gen/materials/wire.jpg',
       name: 'Insulated wire',
       examples: ['#1 & #2 insulated', 'Romex / house wire', 'Communications', 'BX, Tek, Coreflex'],
       note: '#1 is 16 gauge or heavier with no tin, lacquer or shellac on the copper.',
     },
     {
       id: 'brass',
+      image: '/gen/materials/brass.jpg',
       name: 'Brass',
       examples: ['Yellow brass', 'Red brass', 'Plumbing fittings', 'Keys & hardware'],
     },
     {
       id: 'aluminum',
+      image: '/gen/materials/aluminum.jpg',
       name: 'Aluminum',
       examples: ['Extrusion', 'Painted siding', 'Cast', 'Clean wheels', 'Cans'],
       note: 'Wheels should be clean and un-plated. Mixed low copper should be free of plastic.',
     },
     {
       id: 'steel',
+      image: '/gen/materials/steel.jpg',
       name: 'Steel & iron',
       examples: ['#1 & #2 heavy melt', 'Plate & structural', 'Cast iron', 'Shred / light iron'],
       note: 'Heavy melt pieces up to 60" × 18". Cast iron up to 24" × 30". Appliances welcome.',
     },
     {
       id: 'stainless',
+      image: '/gen/materials/stainless.jpg',
       name: 'Stainless, nickel & titanium',
       examples: ['304 / 316 stainless', 'Nickel', 'Titanium'],
     },
     {
       id: 'lead',
+      image: '/gen/materials/lead.jpg',
       name: 'Lead & batteries',
       examples: ['Lead', 'Automotive batteries', 'Batteries of all sizes'],
     },
     {
       id: 'auto',
+      image: '/gen/materials/auto.jpg',
       name: 'Vehicles & parts',
       examples: ['Cars & trucks', 'Catalytic converters', 'Aluminum & steel wheels', 'Trailers'],
       note: 'Any condition. Free tow-away for scrap vehicles.',
@@ -295,6 +309,54 @@ export const reviews = [
     quote: 'Got the best price here for my old junker and they picked it up.',
     name: 'Shane Coleman',
     source: 'via Best in Ottawa',
+  },
+]
+
+/**
+ * "The yard" gallery. `kind: 'photo'` are real photos of Metro's yards and
+ * vehicles (public/photos). `kind: 'render'` is AI concept imagery and is
+ * labelled as such on screen — never present it as a photo of the yard.
+ */
+export const gallery: GalleryItem[] = [
+  {
+    src: '/photos/yard.jpg',
+    alt: 'Stacked scrap vehicles and loose metal in the Metro Scrap Metal yard',
+    caption: 'Rows of scrap vehicles waiting to be weighed and processed.',
+    kind: 'photo',
+    width: 1000,
+    height: 720,
+  },
+  {
+    src: '/photos/car-1.jpg',
+    alt: 'A scrap car being handled in the yard',
+    caption: 'Any car, any condition. Free tow-away, cash when it is loaded.',
+    kind: 'photo',
+    width: 600,
+    height: 600,
+  },
+  {
+    src: '/gen/hero-yard.jpg',
+    alt: 'Illustrative render of a scrap metal yard with piles of mixed metal and a truck scale',
+    caption: 'What a day at the scale looks like: trucks in, graded, paid.',
+    kind: 'render',
+    width: 1920,
+    height: 1080,
+  },
+  {
+    src: '/photos/car-2.jpg',
+    alt: 'A damaged vehicle brought in for scrap',
+    caption: 'Collision write-offs, derelicts and unplated vehicles all welcome.',
+    kind: 'photo',
+    width: 600,
+    height: 600,
+  },
+  {
+    src: '/photos/car-3.jpg',
+    alt: 'A scrap truck in the yard',
+    caption: 'Trucks, trailers and chassis are bought by weight on the 100-ton scale.',
+    kind: 'photo',
+    width: 600,
+    height: 600,
   },
 ]
 
