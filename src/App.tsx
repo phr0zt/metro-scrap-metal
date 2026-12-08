@@ -1,4 +1,5 @@
 import './styles/components.css'
+import { MotionConfig } from 'motion/react'
 import { FAQ } from './components/FAQ'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
@@ -16,21 +17,23 @@ import { useLenis } from './lib/useLenis'
 export default function App() {
   useLenis()
   return (
-    <div className="app">
-      <Nav />
-      <main>
-        <Hero />
-        <Marquee />
-        <Services />
-        <Materials />
-        <Yard />
-        <Pricing />
-        <HowItWorks />
-        <Reviews />
-        <Locations />
-        <FAQ />
-      </main>
-      <Footer />
-    </div>
+    <MotionConfig reducedMotion="user">
+      <div className="app">
+        <Nav />
+        <main>
+          <Hero />
+          <Marquee />
+          <Services />
+          <Materials />
+          <Yard />
+          <Pricing />
+          <HowItWorks />
+          <Reviews />
+          <Locations />
+          <FAQ />
+        </main>
+        <Footer />
+      </div>
+    </MotionConfig>
   )
 }
