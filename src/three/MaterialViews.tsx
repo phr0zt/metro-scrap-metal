@@ -83,7 +83,8 @@ function Specimen({ kind }: { kind: MetalKind }) {
   })
   return (
     <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.5}>
-      <mesh ref={ref} geometry={geo} material={material} scale={1.05} />
+      {/* ~60% of the old size: leaves air around the piece so the low-poly facets read, instead of filling the card. */}
+      <mesh ref={ref} geometry={geo} material={material} scale={0.62} />
     </Float>
   )
 }

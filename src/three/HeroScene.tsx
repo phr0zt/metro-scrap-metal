@@ -98,7 +98,8 @@ function buildChunks(count: number): ChunkSpec[] {
       geo,
       position: [Math.cos(angle) * radius, (rand() - 0.5) * 5.5, Math.sin(angle) * radius - 2 - rand() * 4],
       rotation: [rand() * Math.PI, rand() * Math.PI, rand() * Math.PI],
-      scale: 0.35 + rand() * 0.75,
+      // Kept small on purpose: at this size the low-poly facets read as debris, not as blobs.
+      scale: 0.16 + rand() * 0.34,
       speed: 0.4 + rand() * 0.8,
       floatIntensity: 0.6 + rand() * 1.2,
     })
@@ -150,7 +151,8 @@ function Chunk({ spec, material }: { spec: ChunkSpec; material: THREE.MeshPhysic
 /** The hero piece: a big crumpled copper bale front and centre. */
 function HeroCopper() {
   const ref = useRef<THREE.Mesh>(null)
-  const geo = useMemo(() => crumple(new THREE.IcosahedronGeometry(1.55, 4), 0.2, mulberry32(42)), [])
+  // Was radius 1.55 (filled half the viewport). Smaller so it sits in the yard rather than in front of it.
+  const geo = useMemo(() => crumple(new THREE.IcosahedronGeometry(0.65, 3), 0.2, mulberry32(42)), [])
   const material = useMemo(
     () =>
       createMetalMaterial(
@@ -238,7 +240,8 @@ function Rig() {
 }
 
 function Yard() {
-  const chunks = useMemo(() => buildChunks(26), [])
+  // More, smaller pieces: the first 26 are unchanged (seeded PRNG), the extra ten fill the gaps left by the downsizing.
+  const chunks = useMemo(() => buildChunks(36), [])
   const pool = useMaterialPool()
   const group = useRef<THREE.Group>(null)
   useEffect(
