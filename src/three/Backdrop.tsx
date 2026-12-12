@@ -23,11 +23,22 @@ const VIDEO_URL = '/gen/hero-yard.mp4'
 /** Lighter encode for phones / Save-Data; falls back to the full file if it 404s. */
 const VIDEO_URL_SMALL = '/gen/hero-yard-720.mp4'
 
+type NetInfo = { saveData?: boolean; effectiveType?: string }
+
+function connection(): NetInfo | undefined {
+  if (typeof navigator === 'undefined') return undefined
+  return (navigator as Navigator & { connection?: NetInfo }).connection
+}
+
+/** Save-Data or a 2G-class link: keep the still, skip the video download entirely. */
+function videoConstrained() {
+  const c = connection()
+  return c?.saveData === true || c?.effectiveType === 'slow-2g' || c?.effectiveType === '2g'
+}
+
 function pickVideoUrl() {
   if (typeof window === 'undefined') return VIDEO_URL
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean } }
-  const small = window.innerWidth < 900 || nav.connection?.saveData === true
-  return small ? VIDEO_URL_SMALL : VIDEO_URL
+  return window.innerWidth < 900 ? VIDEO_URL_SMALL : VIDEO_URL
 }
 
 const vertexShader = /* glsl */ `
@@ -163,8 +174,8 @@ export function Backdrop() {
       noop,
     )
 
-    // 2. Video upgrade — skipped under prefers-reduced-motion.
-    if (!reduced) {
+    // 2. Video upgrade — skipped under prefers-reduced-motion, Save-Data, or slow links.
+    if (!reduced && !videoConstrained()) {
       const video = document.createElement('video')
       video.muted = true
       video.loop = true

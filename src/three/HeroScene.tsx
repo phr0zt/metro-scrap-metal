@@ -14,6 +14,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { scrollState } from '../lib/scrollState'
 import { Backdrop } from './Backdrop'
+import { crumple, mulberry32 } from './geometry'
 import { createMetalMaterial, disposeMaterials, type MetalLook } from './metalSurface'
 
 type MetalKind = 'copper' | 'brass' | 'aluminum' | 'steel'
@@ -30,37 +31,6 @@ const METALS: Record<MetalKind, MetalLook> = {
 }
 const METAL_KINDS = Object.keys(METALS) as MetalKind[]
 const VARIANTS = [0, 1] as const
-
-/** Deterministic PRNG so the yard looks the same every load. */
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-/** Crumple a geometry by pushing vertices along their normals with pseudo-noise. */
-function crumple(geo: THREE.BufferGeometry, amount: number, rand: () => number) {
-  // Polyhedron geometries are already non-indexed; only unweld when there is an index.
-  const g = geo.index ? geo.toNonIndexed() : geo
-  if (g !== geo) geo.dispose()
-  const pos = g.attributes.position as THREE.BufferAttribute
-  const v = new THREE.Vector3()
-  const seedA = rand() * 10
-  const seedB = rand() * 10
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i)
-    const n =
-      Math.sin(v.x * 3.1 + seedA) * Math.cos(v.y * 2.7 + seedB) * Math.sin(v.z * 3.3 + seedA * 0.5)
-    v.multiplyScalar(1 + n * amount)
-    pos.setXYZ(i, v.x, v.y, v.z)
-  }
-  g.computeVertexNormals()
-  return g
-}
 
 type ChunkSpec = {
   kind: MetalKind
@@ -270,9 +240,22 @@ function Yard() {
 export function HeroScene() {
   const [dpr, setDpr] = useState(1.5)
   const [degraded, setDegraded] = useState(false)
+  const [active, setActive] = useState(true)
+  const wrapRef = useRef<HTMLDivElement>(null)
   const caOffset = useMemo(() => new THREE.Vector2(0.0006, 0.0006), [])
+  // Stop rendering (and decoding the backdrop video) once the hero is
+  // scrolled well out of view, mirroring MaterialsCanvas.
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const io = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { rootMargin: '20% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
+    <div ref={wrapRef} style={{ position: 'absolute', inset: 0 }} aria-hidden>
     <Canvas
+      frameloop={active ? 'always' : 'never'}
       dpr={dpr}
       camera={{ position: [0, 0, 9], fov: 40, near: 0.1, far: 80 }}
       gl={{
@@ -339,5 +322,6 @@ export function HeroScene() {
         )}
       </Suspense>
     </Canvas>
+    </div>
   )
 }

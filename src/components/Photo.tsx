@@ -15,6 +15,11 @@ type Props = ImgHTMLAttributes<HTMLImageElement> & {
  */
 export function Photo({ fallback = null, onError, onLoad, ...img }: Props) {
   const [state, setState] = useState<'pending' | 'loaded' | 'failed'>('pending')
+  const [prevSrc, setPrevSrc] = useState(img.src)
+  if (prevSrc !== img.src) {
+    setPrevSrc(img.src)
+    setState('pending')
+  }
   if (state === 'failed') return <>{fallback}</>
   return (
     <img

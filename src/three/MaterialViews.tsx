@@ -3,6 +3,7 @@ import { Environment, Float, Lightformer, View } from '@react-three/drei'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import * as THREE from 'three'
 import type { MetalKind } from '../data/types'
+import { crumple, mulberry32 } from './geometry'
 import { createMetalMaterial, type MetalLook } from './metalSurface'
 
 type Shape = 'bale' | 'pipe' | 'knot' | 'ingot' | 'coil' | 'car'
@@ -19,38 +20,10 @@ const LOOK: Record<MetalKind, MetalLook & { shape: Shape }> = {
   auto: { color: '#8a2f2a', roughness: 0.55, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.5, shape: 'car' },
 }
 
-function mulberry32(seed: number) {
-  return () => {
-    seed |= 0
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
-function crumple(geo: THREE.BufferGeometry, amount: number, seed: number) {
-  const rand = mulberry32(seed)
-  const g = geo.index ? geo.toNonIndexed() : geo
-  if (g !== geo) geo.dispose()
-  const pos = g.attributes.position as THREE.BufferAttribute
-  const v = new THREE.Vector3()
-  const a = rand() * 10
-  const b = rand() * 10
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i)
-    const n = Math.sin(v.x * 3.1 + a) * Math.cos(v.y * 2.7 + b) * Math.sin(v.z * 3.3 + a * 0.5)
-    v.multiplyScalar(1 + n * amount)
-    pos.setXYZ(i, v.x, v.y, v.z)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
 function buildShape(shape: Shape, seed: number): THREE.BufferGeometry {
   switch (shape) {
     case 'bale':
-      return crumple(new THREE.BoxGeometry(1.5, 1.1, 1.1, 10, 10, 10), 0.12, seed)
+      return crumple(new THREE.BoxGeometry(1.5, 1.1, 1.1, 10, 10, 10), 0.12, mulberry32(seed))
     case 'pipe':
       return new THREE.TorusGeometry(0.75, 0.22, 24, 48, Math.PI * 1.35)
     case 'knot':
@@ -60,7 +33,7 @@ function buildShape(shape: Shape, seed: number): THREE.BufferGeometry {
     case 'coil':
       return new THREE.TorusGeometry(0.7, 0.3, 32, 64)
     case 'car':
-      return crumple(new THREE.BoxGeometry(1.8, 0.7, 1, 12, 6, 8), 0.1, seed)
+      return crumple(new THREE.BoxGeometry(1.8, 0.7, 1, 12, 6, 8), 0.1, mulberry32(seed))
   }
 }
 
