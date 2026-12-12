@@ -24,7 +24,7 @@ export function FAQ() {
             return (
               <Reveal key={f.q} i={i % 3}>
                 <div className={`faq__item ${isOpen ? 'faq__item--open' : ''}`}>
-                  <button className="faq__q" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
+                  <button type="button" className="faq__q" id={`faq-q-${i}`} aria-controls={`faq-a-${i}`} onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
                     <span>{f.q}</span>
                     <span className="faq__plus" aria-hidden />
                   </button>
@@ -32,6 +32,9 @@ export function FAQ() {
                     {isOpen && (
                       <motion.div
                         className="faq__a"
+                        id={`faq-a-${i}`}
+                        role="region"
+                        aria-labelledby={`faq-q-${i}`}
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: 'auto', opacity: 1 }}
                         exit={{ height: 0, opacity: 0 }}

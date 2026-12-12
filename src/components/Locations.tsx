@@ -24,12 +24,19 @@ export function Locations() {
           <div className="locations__list">
             {content.locations.map((l, i) => (
               <Reveal key={l.id} i={i}>
-                <button
+                <div
                   className={`card location ${l.id === active ? 'location--active' : ''}`}
                   onClick={() => setActive(l.id)}
-                  aria-pressed={l.id === active}
                 >
-                  <span className="location__name h-md">{l.name}</span>
+                  <button
+                    type="button"
+                    className="location__select location__name h-md"
+                    onClick={() => setActive(l.id)}
+                    aria-pressed={l.id === active}
+                    aria-label={`Show ${l.name} on the map`}
+                  >
+                    {l.name}
+                  </button>
                   <span className="location__addr">
                     {l.address}
                     <br />
@@ -46,7 +53,7 @@ export function Locations() {
                   {l.note && <span className="location__note mono">{l.note}</span>}
                   <span className="location__actions">
                     {l.phone && (
-                      <a className="btn btn--primary btn--sm" href={`tel:${l.phone.replace(/[^\d+]/g, '')}`} onClick={(e) => e.stopPropagation()}>
+                      <a className="btn btn--primary btn--sm" href={`tel:${l.phone.replace(/[^\d+]/g, '')}`}>
                         <Phone /> {l.phone}
                       </a>
                     )}
@@ -55,12 +62,12 @@ export function Locations() {
                       target="_blank"
                       rel="noreferrer"
                       href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(l.mapQuery)}`}
-                      onClick={(e) => e.stopPropagation()}
+                     
                     >
                       Directions <Arrow />
                     </a>
                   </span>
-                </button>
+                </div>
               </Reveal>
             ))}
           </div>

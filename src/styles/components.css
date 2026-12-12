@@ -847,6 +847,10 @@ h2 em {
   border-color: rgba(30, 214, 106, 0.5);
   background: linear-gradient(180deg, rgba(30, 214, 106, 0.07), rgba(255, 255, 255, 0.015));
 }
+.location__select {
+  text-align: left;
+  align-self: flex-start;
+}
 .location__name {
   font-family: var(--font-display);
   font-weight: 800;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { content } from '../data/content'
 import { Logo } from './Logo'
 import { Phone } from './Icons'
@@ -16,6 +16,7 @@ const links = [
 export function Nav() {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
+  const burgerRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
     onScroll()
@@ -24,6 +25,20 @@ export function Nav() {
   }, [])
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [open])
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        burgerRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
   const phone = content.brand.phone
@@ -46,20 +61,20 @@ export function Nav() {
               <Phone /> {phone}
             </a>
           )}
-          <button className="nav__burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          <button ref={burgerRef} type="button" className="nav__burger" aria-label="Menu" aria-expanded={open} aria-controls="nav-sheet" onClick={() => setOpen((v) => !v)}>
             <span />
             <span />
           </button>
         </div>
       </div>
-      <div className="nav__sheet" aria-hidden={!open}>
+      <div className="nav__sheet" id="nav-sheet" aria-hidden={!open}>
         {links.map(([label, href], i) => (
-          <a key={href} href={href} style={{ transitionDelay: `${i * 40}ms` }} onClick={() => setOpen(false)}>
+          <a key={href} href={href} tabIndex={open ? 0 : -1} style={{ transitionDelay: `${i * 40}ms` }} onClick={() => setOpen(false)}>
             {label}
           </a>
         ))}
         {phone && (
-          <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="nav__sheet-phone">
+          <a href={`tel:${phone.replace(/[^\d+]/g, '')}`} className="nav__sheet-phone" tabIndex={open ? 0 : -1}>
             {phone}
           </a>
         )}

@@ -27,6 +27,8 @@ export function useLenis() {
     }
     raf = requestAnimationFrame(loop)
 
+    const navOffset = () => -(document.querySelector('.nav')?.getBoundingClientRect().height ?? 72)
+
     // anchor links
     const onClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null
@@ -35,7 +37,14 @@ export function useLenis() {
       const el = document.getElementById(id)
       if (!el) return
       e.preventDefault()
-      lenis.scrollTo(el, { offset: -72 })
+      history.pushState(null, '', `#${id}`)
+      lenis.scrollTo(el, {
+        offset: navOffset(),
+        onComplete: () => {
+          if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1')
+          el.focus({ preventScroll: true })
+        },
+      })
     }
     document.addEventListener('click', onClick)
 
@@ -44,7 +53,7 @@ export function useLenis() {
     if (window.location.hash.length > 1) {
       const el = document.getElementById(window.location.hash.slice(1))
       if (el) {
-        requestAnimationFrame(() => lenis.scrollTo(el, { offset: -72, immediate: true }))
+        requestAnimationFrame(() => lenis.scrollTo(el, { offset: navOffset(), immediate: true }))
       }
     }
 
